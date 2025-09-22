@@ -1,6 +1,9 @@
+use crate::models::pulls::ReviewAction;
+use crate::pulls::specific_pr::pr_reviews::create::CreateReviewBuilder;
 use crate::pulls::specific_pr::pr_reviews::specific_review::SpecificReviewBuilder;
 use crate::pulls::PullRequestHandler;
 
+pub mod create;
 pub mod specific_review;
 
 #[derive(serde::Serialize)]
@@ -41,5 +44,26 @@ impl<'octo, 'b> ReviewsBuilder<'octo, 'b> {
     /// ```
     pub fn review(&self, review_id: u64) -> SpecificReviewBuilder<'octo, '_> {
         SpecificReviewBuilder::new(self.handler, self.pr_number, review_id)
+    }
+
+    /// Creates a new `CreatePullRequestBuilder`
+    /// ```no_run
+    /// # async fn run() -> octocrab::Result<()> {
+    /// # let octocrab = octocrab::Octocrab::default();
+    /// use octocrab::params;
+    /// use octocrab::models::pulls::ReviewAction;
+    ///
+    /// let _ = octocrab.pulls("owner", "repo")
+    /// .pull_number(42)
+    /// .reviews()
+    /// .create(ReviewAction::Approve)
+    /// .body("This is the body of the review")
+    /// .send()
+    /// .await?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn create(&self, event: ReviewAction) -> CreateReviewBuilder<'octo, '_> {
+        CreateReviewBuilder::new(self.handler, self.pr_number, event)
     }
 }
